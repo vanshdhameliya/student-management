@@ -1,10 +1,14 @@
 package in.strikes.service;
 
+import in.strikes.dto.CreateStudentRequestDTO;
+import in.strikes.dto.CreateStudentResponseDTO;
+import in.strikes.dto.UpdateStudentRequestDTO;
+import in.strikes.dto.UpdateStudentResponseDTO;
 import in.strikes.entity.Student;
 import in.strikes.repository.StudentRepository;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,29 +21,36 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
-    public Student createStudent(Student studentReq) {
-        studentReq.setDeleted(false);
-        Student studentResp = studentRepository.save(studentReq);
-        return studentResp;
+    public CreateStudentResponseDTO createStudent(CreateStudentRequestDTO studentRequestDTO) {
+        Student student = mapToEntity(studentRequestDTO);
+        Student studentResp = studentRepository.save(student);
+
+        return mapToDto(studentResp);
+
+
     }
 
-    public Student getStudent(Long id) {
+    public CreateStudentResponseDTO getStudent(Long id) {
         Optional<Student> studentResp = studentRepository.findById(id);
 
         if(studentResp.isPresent()) {
-            return studentResp.get();
+            return mapToDto(studentResp.get());
         }
         return null;
     }
 
-    public List<Student> getAllStudent() {
+    public List<CreateStudentResponseDTO> getAllStudent() {
         List<Student> studentList = studentRepository.findByDeletedIsFalse();
-        return studentList;
+
+        return studentList.stream()
+                .map(this::mapToDto)
+                .toList();
     }
 
 
-    public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+    public UpdateStudentResponseDTO updateStudent(Long id, UpdateStudentRequestDTO studentReq) {
+        Optional<Student> existingStudent =
+                studentRepository.findByIdAndDeletedIsFalse(id);
 
         if(existingStudent.isEmpty()) {
             return null;
@@ -50,11 +61,11 @@ public class StudentService {
         studentToSave.setName(studentReq.getName());
         studentToSave.setRollNo(studentReq.getRollNo());
         studentToSave.setSubject(studentReq.getSubject());
-        studentToSave.setEmail(studentReq.getEmail());
         studentToSave.setAge(studentReq.getAge());
-        studentToSave.setDeleted(false);
+        studentToSave.setUpdatedAt(LocalDateTime.now());
 
-        return studentRepository.save(studentToSave);
+        Student studentSaved = studentRepository.save(studentToSave);
+        return mapToUpdateDto(studentSaved);
     }
 
     public Boolean deleteStudent(Long id) {
@@ -81,4 +92,53 @@ public class StudentService {
 
         return true;
     }
+
+
+    private Student mapToEntity(CreateStudentRequestDTO studentRequestDTO) {
+        Student student = new Student();
+        student.setName(studentRequestDTO.getName());
+        student.setAge(studentRequestDTO.getAge());
+        student.setEmail(studentRequestDTO.getEmail());
+        student.setSubject(studentRequestDTO.getSubject());
+        student.setCreatedAt(LocalDateTime.now());
+        student.setUpdatedAt(LocalDateTime.now());
+
+        student.setDeleted(false);
+        return student;
+    }
+
+    private CreateStudentResponseDTO mapToDto(Student student) {
+        CreateStudentResponseDTO studentResponseDTO = new CreateStudentResponseDTO();
+
+        studentResponseDTO.setId(student.getId());
+        studentResponseDTO.setName(student.getName());
+        studentResponseDTO.setAge(student.getAge());
+        studentResponseDTO.setEmail(student.getEmail());
+        studentResponseDTO.setRollNo(student.getRollNo());
+        studentResponseDTO.setSubject(student.getSubject());
+        studentResponseDTO.setCreatedAt(student.getCreatedAt());
+        studentResponseDTO.setUpdatedAt(student.getUpdatedAt());
+        studentResponseDTO.setMessage("Student Saved Successfully");
+
+        return studentResponseDTO;
+    }
+
+    private UpdateStudentResponseDTO mapToUpdateDto(Student student) {
+
+        UpdateStudentResponseDTO studentResponseDTO = new UpdateStudentResponseDTO();
+
+        studentResponseDTO.setId(student.getId());
+        studentResponseDTO.setName(student.getName());
+        studentResponseDTO.setAge(student.getAge());
+        studentResponseDTO.setEmail(student.getEmail());
+        studentResponseDTO.setRollNo(student.getRollNo());
+        studentResponseDTO.setSubject(student.getSubject());
+        studentResponseDTO.setUpdatedAt(student.getUpdatedAt());
+        studentResponseDTO.setMessage("Student Updated Successfully");
+
+        return studentResponseDTO;
+
+    }
+
+
 }

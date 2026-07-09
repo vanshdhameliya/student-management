@@ -1,9 +1,7 @@
 package in.strikes.controller;
 
-import in.strikes.dto.CreateStudentRequestDTO;
-import in.strikes.dto.CreateStudentResponseDTO;
-import in.strikes.dto.UpdateStudentRequestDTO;
-import in.strikes.dto.UpdateStudentResponseDTO;
+import in.strikes.dto.*;
+import in.strikes.entity.Student;
 import in.strikes.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -16,7 +14,7 @@ import java.util.List;
 @RequestMapping("/api/students")
 public class StudentController {
 
-    private StudentService studentService;
+    private final StudentService studentService;
 
     public StudentController(StudentService studentService) {
         this.studentService = studentService;
@@ -27,7 +25,6 @@ public class StudentController {
             @Valid @RequestBody CreateStudentRequestDTO studentRequestDTO) {
 
         CreateStudentResponseDTO createdStudent = studentService.createStudent(studentRequestDTO);
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdStudent);
@@ -36,54 +33,37 @@ public class StudentController {
     @GetMapping("{id}")
     public ResponseEntity<CreateStudentResponseDTO> getStudent(@PathVariable Long id) {
         CreateStudentResponseDTO studentResp = studentService.getStudent(id);
-
-        if(studentResp == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(studentResp);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(studentResp);
     }
 
     @GetMapping
     public ResponseEntity<List<CreateStudentResponseDTO>> getAllStudent() {
         List<CreateStudentResponseDTO> studentList = studentService.getAllStudent();
-
-        if(studentList.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(studentList);
     }
 
-    @PutMapping("/update")
+    @PutMapping
     public ResponseEntity<UpdateStudentResponseDTO> updateStudent(@RequestParam Long id,
-                                                 @RequestBody UpdateStudentRequestDTO studentReq) {
+                                                                  @RequestBody UpdateStudentRequestDTO studentReq) {
         UpdateStudentResponseDTO studentResp =
                 studentService.updateStudent(id, studentReq);
 
-        if(studentResp == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(studentResp);
     }
 
-    @DeleteMapping("/delete")
-    public ResponseEntity<String> deleteStudent(@RequestParam Long id) {
-        Boolean isDeleted = studentService.deleteStudent(id);
-
-        if(!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok("Record deleted");
+    @DeleteMapping
+    public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+        return ResponseEntity.
+                status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/delete-soft")
     public ResponseEntity<String> deleteStudentSoftly(@RequestParam Long id) {
-        Boolean isDeleted = studentService.deleteStudentSoftly(id);
-
-        if(!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok("Record deleted");
+        studentService.deleteStudentSoftly(id);
+        return ResponseEntity.
+                status(HttpStatus.NO_CONTENT).build();
     }
 }

@@ -1,0 +1,34 @@
+Postman
+    │
+    ▼
+Controller (@PostMapping)
+    │
+    ▼
+@RequestBody converts JSON → CreateStudentRequestDTO
+    │
+    ▼
+@Valid checks all validation annotations
+    │
+    ▼
+StudentService.createStudent()
+    │
+    ▼
+mapToEntity() creates Student entity
+    │
+    ▼
+studentRepository.save()
+    │
+    ▼
+Database stores the record and generates an ID
+    │
+    ▼
+mapToDto() creates CreateStudentResponseDTO
+    │
+    ▼
+Controller wraps it in ResponseEntity (201 Created)
+    │
+    ▼
+Spring converts DTO → JSON
+    │
+    ▼
+Postman receives the response

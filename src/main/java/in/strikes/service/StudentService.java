@@ -5,6 +5,8 @@ import in.strikes.dto.CreateStudentResponseDTO;
 import in.strikes.dto.UpdateStudentRequestDTO;
 import in.strikes.dto.UpdateStudentResponseDTO;
 import in.strikes.entity.Student;
+import in.strikes.exception.DuplicateResourceException;
+import in.strikes.exception.ResourceNotFoundException;
 import in.strikes.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +17,7 @@ import java.util.Optional;
 @Service
 public class StudentService {
 
-    private StudentRepository studentRepository;
+    private final StudentRepository studentRepository;
 
     public StudentService(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
@@ -23,6 +25,11 @@ public class StudentService {
 
     public CreateStudentResponseDTO createStudent(CreateStudentRequestDTO studentRequestDTO) {
         Student student = mapToEntity(studentRequestDTO);
+
+        if(emailsExist(student)) {
+            throw new DuplicateResourceException("student with this "+student.getEmail()+ " is already exist");
+        }
+
         Student studentResp = studentRepository.save(student);
 
         return mapToDto(studentResp);
@@ -31,12 +38,11 @@ public class StudentService {
     }
 
     public CreateStudentResponseDTO getStudent(Long id) {
-        Optional<Student> studentResp = studentRepository.findById(id);
+        Student studentResp = studentRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with "+id+ " not found!"));
 
-        if(studentResp.isPresent()) {
-            return mapToDto(studentResp.get());
-        }
-        return null;
+        return mapToDto(studentResp);
     }
 
     public List<CreateStudentResponseDTO> getAllStudent() {
@@ -49,48 +55,38 @@ public class StudentService {
 
 
     public UpdateStudentResponseDTO updateStudent(Long id, UpdateStudentRequestDTO studentReq) {
-        Optional<Student> existingStudent =
-                studentRepository.findByIdAndDeletedIsFalse(id);
+        Student existingStudent = studentRepository
+                .findByIdAndDeletedIsFalse(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("student with id "+id+" is not found!"));
 
-        if(existingStudent.isEmpty()) {
-            return null;
-        }
+        existingStudent.setName(studentReq.getName());
+        existingStudent.setRollNo(studentReq.getRollNo());
+        existingStudent.setSubject(studentReq.getSubject());
+        existingStudent.setAge(studentReq.getAge());
+        existingStudent.setUpdatedAt(LocalDateTime.now());
 
-        Student studentToSave = existingStudent.get();
-
-        studentToSave.setName(studentReq.getName());
-        studentToSave.setRollNo(studentReq.getRollNo());
-        studentToSave.setSubject(studentReq.getSubject());
-        studentToSave.setAge(studentReq.getAge());
-        studentToSave.setUpdatedAt(LocalDateTime.now());
-
-        Student studentSaved = studentRepository.save(studentToSave);
+        Student studentSaved = studentRepository.save(existingStudent);
         return mapToUpdateDto(studentSaved);
     }
 
-    public Boolean deleteStudent(Long id) {
-        Boolean isStudent = studentRepository.existsById(id);
+    public void deleteStudent(Long id) {
+        Student studentToBeDeleted = studentRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("student with id "+id+" is not found!"));
 
-        if(!isStudent) return false;
-
-        studentRepository.deleteById(id);
-
-        return true;
+        studentRepository.delete(studentToBeDeleted);
     }
 
-    public Boolean deleteStudentSoftly(Long id) {
-        Optional<Student> existingStudent =
-                studentRepository.findByIdAndDeletedIsFalse(id);
+    public void deleteStudentSoftly(Long id) {
+        Student studentSoftDeleted = studentRepository
+                .findByIdAndDeletedIsFalse(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("student with id "+id+" is not found!"));
 
-        if(existingStudent.isEmpty()) {
-            return false;
-        }
-
-        Student studentToSave = existingStudent.get();
-        studentToSave.setDeleted(true);
-        studentRepository.save(studentToSave);
-
-        return true;
+        studentSoftDeleted.setDeleted(true);
+        studentRepository.save(studentSoftDeleted);
     }
 
 
@@ -99,6 +95,7 @@ public class StudentService {
         student.setName(studentRequestDTO.getName());
         student.setAge(studentRequestDTO.getAge());
         student.setEmail(studentRequestDTO.getEmail());
+        student.setRollNo(studentRequestDTO.getRollNo());
         student.setSubject(studentRequestDTO.getSubject());
         student.setCreatedAt(LocalDateTime.now());
         student.setUpdatedAt(LocalDateTime.now());
@@ -138,6 +135,10 @@ public class StudentService {
 
         return studentResponseDTO;
 
+    }
+
+    private boolean emailsExist(Student student) {
+        return studentRepository.existsByEmail(student.getEmail());
     }
 
 

@@ -16,7 +16,7 @@ public class Student {
     private String name;
     private int age;
     private String email;
-    private int rollNo;
+    private Integer rollNo;
     private String subject;
     private Boolean deleted;
     private LocalDateTime createdAt;
@@ -55,11 +55,11 @@ public class Student {
         this.email = email;
     }
 
-    public int getRollNo() {
+    public Integer getRollNo() {
         return rollNo;
     }
 
-    public void setRollNo(int rollNo) {
+    public void setRollNo(Integer rollNo) {
         this.rollNo = rollNo;
     }
 

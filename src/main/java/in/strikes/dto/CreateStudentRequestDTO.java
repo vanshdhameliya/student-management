@@ -50,7 +50,7 @@ public class CreateStudentRequestDTO {
         return rollNo;
     }
 
-    public void setRollNo(int rollNo) {
+    public void setRollNo() {
         this.rollNo = rollNo;
     }
 

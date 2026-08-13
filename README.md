@@ -3,7 +3,6 @@
 A Spring Boot REST API project for managing student records using **Spring Boot**, **Spring Data JPA (Hibernate)**, and **MySQL**. The application provides CRUD operations along with **Soft Delete** functionality, ensuring records are preserved instead of being permanently removed.
 
 ---
-
 ## 🚀 Features
 
 - ➕ Add a new student

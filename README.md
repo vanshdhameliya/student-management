@@ -37,6 +37,3 @@ A Spring Boot REST API project for managing student records using **Spring Boot*
 - Layered Architecture
 - API testing with Postman
 - Maven dependency management
-
-
-⭐ If you found this project helpful, consider giving it a star!
